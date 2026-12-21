@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e8">
+<title>冬至 · 一封未拆开的信</title>
+<style>
+:root{--ink:#39465a;--muted:#8d929b;--gold:#b99a72;--paper:#fffdf8;--rose:#d9b8b1}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Noto Serif SC","Songti SC","STSong",serif;color:var(--ink)}
+body{min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 20%,#fffdf8 0%,#f5f0e8 52%,#e9e5df 100%);display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative}
+
+/* ===== 背景装饰 ===== */
+.garden{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.glow{position:absolute;width:340px;height:340px;border-radius:50%;background:#fff;filter:blur(65px);opacity:.48;left:50%;top:10%;transform:translateX(-50%)}
+.flower{position:absolute;color:#c8b7a7;opacity:.62;font-size:clamp(18px,3vw,30px);animation:float 8s ease-in-out infinite}
+.flower:nth-child(2n){animation-delay:-3s;color:#d2b9b5}
+@keyframes float{50%{transform:translateY(-12px) rotate(8deg)}}
+
+/* ===== 雪花飘落层 ===== */
+.snow-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.snowflake{position:absolute;top:-5vh;animation:snowFall linear infinite;will-change:transform;text-shadow:0 0 6px #ffffff}
+@keyframes snowFall{
+  0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
+  25%{transform:translate3d(var(--sway),25vh,0) rotate(90deg)}
+  50%{transform:translate3d(calc(var(--sway)*-1),55vh,0) rotate(180deg)}
+  75%{transform:translate3d(var(--sway),80vh,0) rotate(270deg)}
+  100%{transform:translate3d(0,105vh,0) rotate(360deg)}
+}
+
+main{width:min(100%,620px);text-align:center;position:relative;z-index:1;padding:24px 12px 34px}
+.kicker{font:10px/1.8 Arial,sans-serif;letter-spacing:.32em;color:#a79a8a}
+h1{font-size:clamp(22px,5vw,30px);font-weight:400;letter-spacing:.12em;margin:12px 0 8px;color:#586477;line-height:1.6}
+.subtitle{font-size:13px;letter-spacing:.12em;color:#9b9a98;margin:0 0 36px;line-height:2}
+.scene{height:245px;display:grid;place-items:center;perspective:1000px;margin:0 auto 24px}
+.envelope{width:min(78vw,340px);height:205px;position:relative;filter:drop-shadow(0 18px 22px #66708025);cursor:pointer;transition:transform .5s}
+.envelope:hover{transform:translateY(-4px)}
+.env-back{position:absolute;inset:0;background:#e8dcd0;border-radius:5px}
+.env-front{position:absolute;inset:0;background:linear-gradient(145deg,#f8f0e7,#e9dcd0);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);border-radius:5px}
+.env-flap{position:absolute;inset:0;background:linear-gradient(160deg,#fdf8f0,#e7d8cb);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform 1s cubic-bezier(.2,.75,.2,1);z-index:4;backface-visibility:hidden}
+.seal{position:absolute;z-index:5;left:50%;top:57%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8d4bd,#b99673 75%);box-shadow:0 2px 5px #7c604a55;display:grid;place-items:center;color:#fff8ed;font-size:17px;transition:opacity .35s}
+.envelope.open .env-flap{transform:rotateX(180deg)}
+.envelope.open .seal{opacity:0}
+.envelope.open{transform:translateY(15px)}
+.letter{position:absolute;z-index:2;left:7%;width:86%;height:170px;bottom:8px;background:var(--paper);border:1px solid #eee5d9;box-shadow:0 2px 9px #5b51401c;transition:transform 1.15s .35s cubic-bezier(.2,.7,.2,1);padding:22px 18px}
+.envelope.open .letter{transform:translateY(-115px)}
+.letter-lines{height:100%;border:1px solid #f1e9df;display:flex;align-items:center;justify-content:center;color:#c1b4a5;font-size:11px;letter-spacing:.2em}
+.hint{font-size:12px;color:#9a958f;letter-spacing:.08em;min-height:20px}
+.primary{border:1px solid #cbb79e;background:#fffdf8;color:#8d755b;border-radius:30px;padding:12px 27px;font:13px inherit;letter-spacing:.12em;cursor:pointer;box-shadow:0 5px 15px #77634b12;transition:.2s}
+.primary:hover{background:#f7f0e7;transform:translateY(-1px)}
+.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.overlay{position:fixed;inset:0;background:#29334455;backdrop-filter:blur(7px);z-index:10;display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.dialog{width:min(100%,440px);background:#fffdf8;border:1px solid #eee5d9;border-radius:18px;padding:25px 20px 20px;box-shadow:0 25px 80px #1d293333;text-align:center}
+.dialog h2{font-size:20px;font-weight:400;letter-spacing:.1em;margin:0 0 8px}
+.dialog p{font-size:12px;color:#96918a;line-height:1.8;margin:0 0 16px}
+.sign-pad{width:100%;height:155px;background:#fbf8f2;border:1px dashed #d8cbbb;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sign-input{width:100%;height:100%;background:transparent;border:none;outline:none;text-align:center;font-size:42px;letter-spacing:18px;color:#536174;font-family:"Noto Serif SC","Songti SC","STSong",serif}
+.canvas-note{display:flex;justify-content:center;font-size:11px;color:#aaa197;margin:8px 2px 16px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.actions button{min-width:105px}
+.status{min-height:22px;margin-top:12px;font-size:12px;color:#9b756b}
+.letter-view{display:none;position:fixed;inset:0;z-index:8;background:#f5f0e8f2;backdrop-filter:blur(8px);padding:28px 18px;overflow:auto;align-items:center;justify-content:center}
+.letter-view.show{display:flex}
+.letter-sheet{width:min(100%,590px);min-height:65vh;background:#fffdf8;border:1px solid #e9dfd2;box-shadow:0 20px 60px #6e62521c;padding:clamp(28px,7vw,58px);position:relative;text-align:left;animation:unfold .9s ease both}
+@keyframes unfold{from{opacity:0;transform:translateY(45px) scale(.96);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.sheet-top{text-align:center;color:#b49b80;font-size:13px;letter-spacing:.28em;margin-bottom:38px}
+.blank-body{min-height:260px;border-top:1px solid #eee7dd;border-bottom:1px solid #eee7dd;padding:24px 0;color:#39465a;font-size:15px;line-height:2;white-space:pre-wrap}
+.sheet-foot{text-align:right;color:#b49b80;font-size:12px;margin-top:28px;line-height:2}
+.close{display:block;margin:24px auto 0}
+@media(max-width:420px){.scene{height:220px}.envelope{height:180px}.letter{height:150px}.envelope.open .letter{transform:translateY(-100px)}}
+@media (prefers-reduced-motion: reduce){
+  .snowflake,.flower{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="garden" aria-hidden="true"><div class="glow"></div></div>
+<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+<main>
+  <h1>一封未拆开的信和一场专属于yc的雪</h1>
+  <p class="subtitle">见信好yc，<br>接下来你读信的几分钟属于我，<br>而我写下这段文字的时间送给你。</p>
+  <div class="scene">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="打开签名验证">
+      <div class="env-back"></div>
+      <div class="letter"><div class="letter-lines">一封冬日来信</div></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">✿</div>
+    </div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <button class="primary" id="openBtn">开启这封信</button>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="signTitle">
+  <div class="dialog">
+    <h2 id="signTitle">独属于特别的人看</h2>
+    <p>请验证你的名字缩写</p>
+    <div class="sign-pad">
+      <input id="signInput" class="sign-input" type="text" maxlength="3" autocomplete="off" spellcheck="false" aria-label="输入三个字母">
+    </div>
+    <div class="canvas-note"><span>请输入你的名字缩写</span></div>
+    <div class="actions">
+      <button class="primary" id="clearBtn" type="button">重新输入</button>
+      <button class="primary" id="confirmBtn" type="button">确认签名</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<section class="letter-view" id="letterView" aria-label="展开的信件">
+  <article class="letter-sheet">
+    <div class="sheet-top">展信舒颜·安乐无忧</div>
+    <div class="blank-body" id="letterBody">
+晚上好呀歪西！今天上午我看完了你的所有的抖音推荐，其实我也觉得看你推荐去了解你是一个很浪漫的事情，因为你推荐的东西肯定有你想表达、认同的观点。
+
+在这三年的时间里，你有从对暗恋美好憧憬到对爱情产生怀疑再到时常感叹别人的幸福；也有一开始热烈的童心，但到后面的慢慢消退，所以我今天也说这一切给我的感觉就是反差好大。
+
+在你的推荐里我能知道你喜欢什么类型的音乐，喜欢什么样的穿搭，想看什么风景，是日出是蓝调，是秋天里的落叶，冬日里的白雪，是喜欢哪一个城市旅游，是哪一种花，哪一种零食，是喜欢小新的各种周边小惊喜，是周边城市的哪一处街景你很期待，是你家乡的哪一些风俗文化，这一些我也转发到了我的私信里，想给时间一点时间，慢慢给你惊喜，也留一个悬念，尝试着慢慢了解你。
+
+你很珍视每一段感情，很专一，你喜欢一切积极阳光的事物，包括白头偕老的憧憬。后来，我又从中学到了很多正确的价值观，我会去深思这个观点对不对，以后我要怎么做？后来我又从中了解到你对星座形象很感兴趣，于是我去了解双子座和风象的更多特点，想要提前感知你情绪的表达。但是渐渐地，相比以前以前你减少了对小新和小猫的推荐，多了许多感情上的矛盾，或许是你的缘分一直不怎么好，导致现在你对感情有许多戒备，所以现在无论发生什么我都会站在你身边，因为我很清楚你是什么女孩，我希望我能渐渐的给你解除对伴侣的顾虑，给你十足的安全感，也让我在你的推荐、在这无声的语言中慢慢的深入你的内心，及时了解你每一次的情绪的变化，也将你收藏的礼物记在心里，别人有的你也要有；别人做不到的，我要做得到；希望我未来的出现，能为你的生活带来更多色彩。许玉纯，我最看好你了，减少顾虑，我希望你有更好的未来和生活，当然，还有我。
+
+这封信没有落款日期，因为不管你将来什么时候读这封信，以上，永远是我想对你说的话。
+    </div>
+    <div class="sheet-foot">王梓超</div>
+    <button class="primary close" id="closeLetter">轻轻合上</button>
+  </article>
+</section>
+
+<script>
+(function(){
+  /* ===== 背景花朵 ===== */
+  const garden=document.querySelector('.garden');
+  const symbols=['✧','✦','❀','✿','·'];
+  for(let i=0;i<23;i++){
+    const e=document.createElement('span');
+    e.className='flower';
+    e.textContent=symbols[i%symbols.length];
+    e.style.left=(Math.random()*100)+'%';
+    e.style.top=(Math.random()*100)+'%';
+    e.style.animationDuration=(6+Math.random()*7)+'s';
+    garden.appendChild(e);
+  }
+
+  /* ===== 雪花飘落 ===== */
+  const snowLayer=document.getElementById('snowLayer');
+  const flakes=['❄','❅','❆','✧','·'];
+  const FLAKE_COUNT=55;
+  for(let i=0;i<FLAKE_COUNT;i++){
+    const f=document.createElement('span');
+    f.className='snowflake';
+    f.textContent=flakes[Math.floor(Math.random()*flakes.length)];
+    const size=6+Math.random()*9;                 // 6~15px
+    f.style.left=(Math.random()*100)+'%';
+    f.style.fontSize=size+'px';
+    f.style.opacity=(0.3+Math.random()*0.55).toFixed(2);
+    f.style.setProperty('--sway',(10+Math.random()*22).toFixed(1)+'px');
+    f.style.animationDuration=(8+Math.random()*10)+'s';   // 8~18s
+    f.style.animationDelay=(-Math.random()*18)+'s';      // 负延迟，开局即铺满
+    snowLayer.appendChild(f);
+  }
+
+  /* ===== 交互逻辑 ===== */
+  const envelope=document.getElementById('envelope');
+  const overlay=document.getElementById('overlay');
+  const openBtn=document.getElementById('openBtn');
+  const hint=document.getElementById('hint');
+  const status=document.getElementById('status');
+  const input=document.getElementById('signInput');
+  const clearBtn=document.getElementById('clearBtn');
+  const confirmBtn=document.getElementById('confirmBtn');
+
+  function showDialog(){
+    overlay.classList.add('show');
+    status.textContent='';
+    setTimeout(()=>{
+      input.value='';
+      input.focus();
+    },50);
+  }
+
+  function hideDialog(){
+    overlay.classList.remove('show');
+  }
+
+  openBtn.addEventListener('click',showDialog);
+  envelope.addEventListener('click',showDialog);
+  envelope.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      showDialog();
+    }
+  });
+
+  clearBtn.addEventListener('click',()=>{
+    input.value='';
+    status.textContent='';
+    input.focus();
+  });
+
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      confirmBtn.click();
+    }
+  });
+
+  function verifyInput(){
+    return input.value.trim().toLowerCase()==='xyc';
+  }
+
+  confirmBtn.addEventListener('click',()=>{
+    if(!input.value){
+      status.textContent='请先输入三个字母。';
+      return;
+    }
+    if(!verifyInput()){
+      status.textContent='';
+      hint.textContent='输入有误，请重新输入。';
+      return;
+    }
+    status.textContent='验证通过。正在为你打开这封信……';
+
+    setTimeout(()=>{
+      hideDialog();
+      envelope.classList.add('open');
+      hint.textContent='信封正在慢慢展开……';
+      openBtn.style.display='none';
+      setTimeout(()=>{
+        document.getElementById('letterView').classList.add('show');
+      },1350);
+    },550);
+  });
+
+  document.getElementById('closeLetter').addEventListener('click',()=>{
+    document.getElementById('letterView').classList.remove('show');
+    envelope.classList.remove('open');
+    openBtn.style.display='inline-block';
+    hint.textContent='但我一直在';
+  });
+
+  overlay.addEventListener('click',e=>{
+    if(e.target===overlay)hideDialog();
+  });
+})();
+</script>
+</body>
+</html>
